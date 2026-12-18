@@ -1,0 +1,203 @@
+:root {
+  color-scheme: dark;
+  --pink: #ff4fa3;
+  --rose: #ff7eb6;
+  --magenta: #e0399a;
+  --pale: #ffe9f3;
+  --grey: #8b8497;
+  --purple: #b89cff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #000000;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #000000;
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.heart-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  /* Let the browser hand touch drags to us instead of scrolling the page. */
+  touch-action: none;
+  user-select: none;
+  animation: stage-in 2.4s ease-out both;
+}
+
+.heart-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+/* Soft vignette keeps the eye on the centre. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.7) 100%);
+}
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- Code terminal ---------- */
+
+.code-panel {
+  flex: 0 0 auto;
+  height: clamp(132px, 26vh, 230px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(12, 6, 14, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-top: 1px solid rgba(255, 79, 163, 0.18);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: clamp(11px, 1.1vw, 13px);
+  line-height: 1.6;
+  color: #e9e1ea;
+  animation: panel-in 900ms ease-out both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.code-panel__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--grey);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.code-panel__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--magenta);
+  box-shadow: 0 0 8px rgba(224, 57, 154, 0.7);
+}
+
+.code-panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 16px 12px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28%);
+}
+
+.code-panel__body::-webkit-scrollbar {
+  display: none;
+}
+
+.code-line {
+  white-space: pre;
+  min-height: 1.6em;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--pink);
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.tok-comment {
+  color: #6d6578;
+  font-style: italic;
+}
+.tok-string {
+  color: var(--purple);
+}
+.tok-number {
+  color: var(--pale);
+}
+.tok-keyword {
+  color: var(--rose);
+}
+.tok-fn {
+  color: #ffffff;
+}
+.tok-builtin {
+  color: var(--pink);
+}
+.tok-punct {
+  color: #9a92a8;
+}
+.tok-plain {
+  color: #e9e1ea;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heart-canvas,
+  .code-panel,
+  .caret {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .code-panel {
+    height: 118px;
+  }
+  .code-panel__body {
+    padding: 6px 12px 8px;
+  }
+}
