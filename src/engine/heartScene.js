@@ -8,7 +8,7 @@ import {
   PARTICLE_DENSITY,
 } from '../config/settings.js';
 import { clamp, mulberry32, TAU } from '../utils/math.js';
-import { createHeartParticles, heartbeat } from './heartParticles.js';
+import { createHeartParticles } from './heartParticles.js';
 import { buildBuckets, drawTypography } from './typography.js';
 import { SparkleField } from './sparkles.js';
 
@@ -163,7 +163,7 @@ export class HeartScene {
     ctx.fillStyle = '#000000';
     ctx.fillRect(0, 0, width, height);
 
-    this.drawAura(t);
+    this.drawAura();
 
     ctx.globalCompositeOperation = 'lighter';
     drawTypography(ctx, this.buckets, t, this.view, this.pos);
@@ -175,11 +175,10 @@ export class HeartScene {
     canvas.dataset.frameTime = t.toFixed(2);
   }
 
-  // Soft pink aura that breathes with the heartbeat.
-  drawAura(t) {
+  // Soft pink aura behind the heart.
+  drawAura() {
     const { ctx, view, width, height } = this;
-    const pulse = 1 + 0.05 * heartbeat(t);
-    const radius = view.unit * 2.1 * pulse;
+    const radius = view.unit * 2.1;
     const gradient = ctx.createRadialGradient(view.cx, view.cy, 0, view.cx, view.cy, radius);
     gradient.addColorStop(0, 'rgba(255, 46, 140, 0.2)');
     gradient.addColorStop(0.45, 'rgba(160, 20, 90, 0.07)');

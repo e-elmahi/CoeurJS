@@ -1,6 +1,5 @@
 import { isInsideHeart, heartBoundaryPoint } from './heartGeometry.js';
 import {
-  bump,
   clamp,
   easeInOutCubic,
   easeOutCubic,
@@ -10,21 +9,14 @@ import {
   TAU,
 } from '../utils/math.js';
 import {
-  BEAT_PERIOD,
   FRAGMENTS,
-  HEART_BEAT_AMPLITUDE,
   INTRO_DURATION,
   MORPH_AMPLITUDE,
+  OUTLINE_SHARE,
   PALETTE,
   SIZE_FACTORS,
   TAU_LOOP,
 } from '../config/settings.js';
-
-// Two-beat heartbeat: a sharp "lub" then a softer "dub". Periodic in BEAT_PERIOD.
-export function heartbeat(t) {
-  const phase = (t % BEAT_PERIOD) / BEAT_PERIOD;
-  return bump(phase, 0.08, 0.05) + 0.6 * bump(phase, 0.28, 0.07);
-}
 
 function randomSequence(rng) {
   const chars = '0123456789ABCDEF';
@@ -52,7 +44,7 @@ function chooseBucket(rng) {
   return colorIndex * SIZE_FACTORS.length + sizeIndex;
 }
 
-function createParticle(hx, hy, rng) {
+function createParticle(hx, hy, rng, isEdge) {
   return {
     hx,
     hy,                                   // home position in heart units
@@ -62,34 +54,34 @@ function createParticle(hx, hy, rng) {
     delay: rng() * 1.6,                   // seconds before this fragment starts gathering
     phase: rng() * TAU,
     phase2: rng() * TAU,
-    amp: randRange(rng, 0.008, 0.02),     // floating amplitude
+    amp: randRange(rng, 0.004, 0.012),    // floating amplitude, small so the outline stays crisp
     kx: 1 + Math.floor(rng() * 3),        // integer multiples keep the motion loop-periodic
     ky: 1 + Math.floor(rng() * 3),
     ks: 3 + Math.floor(rng() * 4),        // shimmer frequency
     text: makeFragmentText(rng),
     bucket: chooseBucket(rng),
-    brightness: randRange(rng, 0.55, 1),
-    alpha: randRange(rng, 0.45, 1),
+    brightness: isEdge ? 1 : randRange(rng, 0.55, 0.95),
+    alpha: isEdge ? randRange(rng, 0.85, 1) : randRange(rng, 0.4, 0.9),
     rot: rng() < 0.25 ? randRange(rng, -0.45, 0.45) : 0,
   };
 }
 
-// Builds the particle cloud: ~22% on the outline for silhouette accuracy, the rest filling the shape.
+// Builds the particle cloud: about a third on the outline for silhouette accuracy, the rest filling the shape.
 export function createHeartParticles(count, rng) {
   const particles = [];
-  const outlineTarget = Math.round(count * 0.22);
+  const outlineTarget = Math.round(count * OUTLINE_SHARE);
 
   for (let i = 0; i < outlineTarget; i++) {
     const edge = heartBoundaryPoint(rng() * TAU);
     if (!edge) continue;
-    const shrink = 1 - Math.pow(rng(), 2) * 0.06;
-    particles.push(createParticle(edge.x * shrink, edge.y * shrink, rng));
+    const shrink = 1 - Math.pow(rng(), 3) * 0.02;
+    particles.push(createParticle(edge.x * shrink, edge.y * shrink, rng, true));
   }
 
   while (particles.length < count) {
     const x = randRange(rng, -1.2, 1.2);
     const y = randRange(rng, -1.2, 1.2);
-    if (isInsideHeart(x, y)) particles.push(createParticle(x, y, rng));
+    if (isInsideHeart(x, y)) particles.push(createParticle(x, y, rng, false));
   }
 
   return particles;
@@ -101,13 +93,12 @@ export function computeParticlePosition(p, t, out) {
   const form = easeOutCubic(clamp((t - p.delay) / INTRO_DURATION));
   const mix = easeInOutCubic(form);
 
-  const beat = 1 + HEART_BEAT_AMPLITUDE * heartbeat(t);
   const driftX = p.amp * Math.sin(TAU_LOOP * p.kx * t + p.phase);
   const driftY = p.amp * Math.cos(TAU_LOOP * p.ky * t + p.phase2);
   const morph = MORPH_AMPLITUDE * Math.sin(3 * p.hx + TAU_LOOP * t);
 
-  const homeX = p.hx * beat + driftX;
-  const homeY = p.hy * beat + driftY + morph;
+  const homeX = p.hx + driftX;
+  const homeY = p.hy + driftY + morph;
 
   const scatterX = p.sx + 0.12 * Math.sin(TAU_LOOP * t + p.phase2);
   const scatterY = p.sy + 0.12 * Math.cos(TAU_LOOP * t + p.phase);

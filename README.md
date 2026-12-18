@@ -4,9 +4,9 @@ A full-screen, real-time heart built from thousands of floating text fragments. 
 
 ## Features
 
-- **Procedural heart:** the implicit curve `(x² + y² − 1)³ − x²y³ = 0` drives the silhouette. About 22% of particles sit on the outline for accuracy, and the rest fill the shape.
+- **Procedural heart:** the implicit curve `(x² + y² − 1)³ − x²y³ = 0` drives the silhouette. About 35% of particles sit on the outline for accuracy, and the rest fill the shape.
 - **Typography particles:** multilingual words, phrases and hex sequences in pink, rose, magenta and pale white. Size, opacity, rotation, brightness and speed all vary.
-- **Animation:** the heart gathers from scattered fragments, pulses with a two-beat heartbeat, drifts and morphs, and shimmers.
+- **Animation:** the heart gathers from scattered fragments, drifts gently with a crisp silhouette, and shimmers.
 - **Seamless loop:** all ambient motion is periodic over a 12-second loop, so it repeats without a visible seam.
 - **Sparkles:** four-point twinkling stars, occasional shooting sparkles, and a soft bloom pass.
 - **Code terminal:** a translucent panel that types out real snippets of the engine logic with syntax highlighting and auto-scroll.
@@ -23,7 +23,7 @@ src/
 │   └── CodePanel.jsx           Typing effect, auto-scroll, highlighted output
 ├── engine/
 │   ├── heartGeometry.js        Implicit heart equation, outline sampling
-│   ├── heartParticles.js       Particle creation, heartbeat, per-frame motion
+│   ├── heartParticles.js       Particle creation and per-frame motion
 │   ├── typography.js           Fragment batching and text rendering
 │   ├── sparkles.js             Four-point stars and shooting sparkles
 │   ├── heartScene.js           Owns canvases, layout, aura and bloom
@@ -74,8 +74,8 @@ Most of the look and feel lives in `src/config/settings.js`:
 
 | Setting | Effect |
 | --- | --- |
-| `LOOP_PERIOD` | Length of the seamless loop (keep `BEAT_PERIOD` a divisor of it) |
-| `BEAT_PERIOD`, `HEART_BEAT_AMPLITUDE` | Heartbeat speed and strength |
+| `LOOP_PERIOD` | Length of the seamless loop |
+| `OUTLINE_SHARE`, `MORPH_AMPLITUDE` | Silhouette sharpness and softness of motion |
 | `INTRO_DURATION` | How long the formation from scattered text takes |
 | `PARTICLE_DENSITY` | Text fragment density per device class |
 | `PALETTE`, `STAR_COLORS` | Colours |

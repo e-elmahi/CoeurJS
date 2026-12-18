@@ -3,15 +3,14 @@
 
 export const LOOP_PERIOD = 12;                       // seconds
 export const TAU_LOOP = (Math.PI * 2) / LOOP_PERIOD;
-export const BEAT_PERIOD = 1.2;                     // 10 heartbeats per loop (divides LOOP_PERIOD)
 export const INTRO_DURATION = 4.2;                  // seconds for particles to gather into the heart
-export const HEART_BEAT_AMPLITUDE = 0.035;          // relative scale pulse
-export const MORPH_AMPLITUDE = 0.018;               // soft wave that keeps the silhouette alive
+export const MORPH_AMPLITUDE = 0.008;               // very soft wave, keeps the silhouette crisp
+export const OUTLINE_SHARE = 0.35;                  // share of particles placed on the outline
 
 export const HEART_AREA_UNITS = 2.1;                // approximate filled area of the heart in unit space
 export const PARTICLE_DENSITY = {
   perPixel: 1 / 40,                                 // one text fragment per ~40 px² of heart
-  desktop: { min: 1400, max: 2600 },
+  desktop: { min: 1800, max: 3200 },
   mobile: { min: 700, max: 1400 },
 };
 
