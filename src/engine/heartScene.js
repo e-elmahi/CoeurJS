@@ -12,6 +12,12 @@ import { createHeartParticles, heartbeat } from './heartParticles.js';
 import { buildBuckets, drawTypography } from './typography.js';
 import { SparkleField } from './sparkles.js';
 
+const MIN_ZOOM = 0.4;
+const MAX_ZOOM = 2.2;
+
+// Shortest signed angle from 0 to a, in [-PI, PI).
+const wrapPi = (a) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+
 // Owns the canvases and everything drawn on them. Knows nothing about React.
 export class HeartScene {
   constructor(canvas, { isMobile = false, seed = 20240214 } = {}) {
@@ -25,7 +31,7 @@ export class HeartScene {
     this.width = 0;
     this.height = 0;
     this.dpr = 1;
-    this.view = { cx: 0, cy: 0, unit: 1, baseFont: 8, cos: 1, sin: 0 };
+    this.view = { cx: 0, cy: 0, unit: 1, baseFont: 8, cos: 1, sin: 0, cosT: 1, sinT: 0, zoom: 1 };
     this.particles = null;
     this.buckets = null;
     this.sparkles = null;
@@ -34,11 +40,49 @@ export class HeartScene {
     // User-controlled spin around the vertical axis, with inertia after a flick.
     this.spinAngle = 0;
     this.spinVelocity = 0;
+    this.easingSpin = false;
+
+    // Tilt around the horizontal axis (flip toward the top) and zoom, eased towards their targets.
+    this.tilt = 0;
+    this.tiltTarget = 0;
+    this.zoom = 1;
+    this.zoomTarget = 1;
+  }
+
+  // Zoom by a factor, eased (used by the wheel and the buttons).
+  zoomBy(factor) {
+    this.zoomTarget = clamp(this.zoomTarget * factor, MIN_ZOOM, MAX_ZOOM);
+  }
+
+  // Zoom immediately to an absolute value (used by pinch gestures).
+  zoomTo(value) {
+    this.zoomTarget = clamp(value, MIN_ZOOM, MAX_ZOOM);
+    this.zoom = this.zoomTarget;
+  }
+
+  // Tilt around the horizontal axis. Positive delta leans the top away from the viewer.
+  tiltBy(delta, immediate = false) {
+    this.tiltTarget += delta;
+    if (immediate) this.tilt = this.tiltTarget;
+  }
+
+  // Half turn over the horizontal axis: the heart flips upside down, eased.
+  flip() {
+    this.tiltTarget += Math.PI;
+  }
+
+  // Back to the front view, unzoomed.
+  reset() {
+    this.spinVelocity = 0;
+    this.easingSpin = true;
+    this.tiltTarget = 0;
+    this.zoomTarget = 1;
   }
 
   // delta is in radians. `inertial` = true when it comes from a drag, so the heart keeps
   // turning briefly after the finger or mouse is released.
   spinBy(delta, inertial = false) {
+    this.easingSpin = false;
     this.spinAngle = (this.spinAngle + delta) % TAU;
     if (inertial) {
       this.spinVelocity = this.spinVelocity * 0.4 + delta * 60 * 0.6;
@@ -68,6 +112,9 @@ export class HeartScene {
       baseFont: Math.max(6, unit * 0.055),
       cos: this.view.cos,
       sin: this.view.sin,
+      cosT: this.view.cosT,
+      sinT: this.view.sinT,
+      zoom: this.view.zoom,
     };
 
     if (!this.particles) this.createScene(unit, width, height);
@@ -95,8 +142,20 @@ export class HeartScene {
     // Inertia: keep spinning, slowing down smoothly.
     this.spinAngle = (this.spinAngle + this.spinVelocity * dt) % TAU;
     this.spinVelocity *= Math.exp(-dt * 3);
+    if (this.easingSpin) {
+      const diff = wrapPi(-this.spinAngle);
+      this.spinAngle = (this.spinAngle + diff * Math.min(1, dt * 6)) % TAU;
+      if (Math.abs(diff) < 0.001) this.easingSpin = false;
+    }
+
+    this.tilt += wrapPi(this.tiltTarget - this.tilt) * Math.min(1, dt * 6);
+    this.zoom += (this.zoomTarget - this.zoom) * Math.min(1, dt * 8);
+
     this.view.cos = Math.cos(this.spinAngle);
     this.view.sin = Math.sin(this.spinAngle);
+    this.view.cosT = Math.cos(this.tilt);
+    this.view.sinT = Math.sin(this.tilt);
+    this.view.zoom = this.zoom;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';

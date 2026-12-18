@@ -56,6 +56,43 @@ body,
   cursor: grabbing;
 }
 
+.heart-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.view-controls {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.view-controls button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 79, 163, 0.35);
+  background: rgba(12, 6, 14, 0.6);
+  color: var(--rose);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.view-controls button:hover,
+.view-controls button:focus-visible {
+  background: rgba(255, 79, 163, 0.18);
+  border-color: rgba(255, 79, 163, 0.7);
+  outline: none;
+}
+
 /* Soft vignette keeps the eye on the centre. */
 .stage::after {
   content: '';
